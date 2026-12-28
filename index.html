@@ -58,6 +58,10 @@ form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .parts>li>b{color:var(--acc);min-width:2em}
 .parts>li>span{overflow-x:auto;overflow-y:hidden;padding:4px 0;min-width:0}
 .m{display:block;overflow-x:auto;overflow-y:hidden;padding:8px 0;text-align:center}
+.lesson{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.lesson summary{cursor:pointer;font-weight:600;color:var(--acc);padding:4px 0}
+.lesson img{display:block;width:100%;height:auto;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+.lesson a{color:var(--acc)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -69,7 +73,7 @@ tbody tr:hover{background:var(--soft)}
 footer{color:var(--mute);text-align:center;font-size:.85rem;padding:20px 16px 36px}
 [hidden]{display:none!important}
 @media (max-width:500px){.m .katex{font-size:.9em}.card{padding:16px 14px}header{padding-top:58px}.bar{padding:8px 6px}nav{gap:2px;padding:4px}nav button{padding:8px 4px;font-size:.8rem}}
-@media print{:root,:root[data-theme=dark]{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#bbb;--acc:#000;--soft:#eee;--shadow:none}header{background:none;color:#000;padding:0}header p,.badge{color:#000}header::before,header::after,#theme,#stats,.bar,.find,#panel .track,#panel button,#panel .small,#count,footer,.head label{display:none!important}.card{break-inside:avoid;animation:none}.m .katex,.parts .katex{font-size:1em}}
+@media print{:root,:root[data-theme=dark]{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#bbb;--acc:#000;--soft:#eee;--shadow:none}header{background:none;color:#000;padding:0}header p,.badge{color:#000}header::before,header::after,#theme,#stats,.bar,.find,#panel .track,#panel button,#panel .small,#count,footer,.head label,.lesson{display:none!important}.card{break-inside:avoid;animation:none}.m .katex,.parts .katex{font-size:1em}}
 </style>
 </head>
 <body>
@@ -207,11 +211,39 @@ function parse(label){           // "3(a--c)" -> {n:3, parts:[0,1,2]}
   });
   return {n:+n, parts};
 }
+/* "See lesson" under each problem. pages = PDF page numbers of lessons/EMA1_Ch6.pdf */
+const LESSONS = {
+  1:{pages:[10,11], note:'Definition of the definite integral as a limit of Riemann sums, with a worked example.'},
+  2:{pages:[9,10,12], note:'Turn the limit into a Riemann sum, then into an integral. See Example 4.'},
+  3:{pages:[13,15,18], note:'Fundamental theorem and properties of integrals. Example 5 lists practice integrals (without solutions).'},
+  4:{pages:[15], note:'Use property 3: replace $x$ by $a+b-x$.'},
+  5:{pages:[15], note:'Use property 3: replace $x$ by $\\frac{\\pi}{2}-x$.'},
+  6:{pages:[13,15], note:'Fundamental theorem and properties of integrals. Hint: look for two equations linking $I$ and $J$.'},
+  7:{pages:[15], note:'Property 3 gives the first equality. For the product formula, also use integration by parts.'},
+  8:{pages:[15], note:'Use property 3: replace $x$ by $a+b-x$.'},
+  9:{pages:[13,15], note:'Fundamental theorem and properties of integrals.'},
+  10:{pages:[23,24], note:'Area is never negative: integrate $|f(x)|$, so split the interval where $f$ changes sign.'},
+  11:{pages:[23,25], note:'Area between two curves. Find the intersection points and which curve is on top.'},
+  12:{pages:[23,25], note:'Area between two curves.'},
+  13:{pages:[26], note:'Arc length formula.'},
+  14:{pages:[27,29], note:'Volume of revolution about the $x$-axis. Theorem 15 is for a region between two curves.'},
+  15:{pages:[33], note:'Surface area of revolution about the $x$-axis.'},
+  16:{pages:[19,21,22], note:'Leibniz rule (Theorem 9) and a similar worked example (Example 7).'},
+  17:{pages:[19], note:'Differentiate $G$ with the Leibniz rule (Theorem 9).'}
+};
+function lesson(n){
+  const x = LESSONS[n];
+  if(!x) return '';
+  return `<details class="lesson"><summary>See lesson (<span lang="km">មើលមេរៀន?</span>)</summary><p>${tex(x.note)}</p>${
+    x.pages.map(p=>`<a href="lessons/p${p}.webp" target="_blank" rel="noopener"><img src="lessons/p${p}.webp" alt="Chapter VI, slide ${p-1}" loading="lazy" width="1100" height="825"></a>`).join('')
+  }<p class="small">Tap a slide to enlarge it. <a href="lessons/EMA1_Ch6.pdf#page=${x.pages[0]}" target="_blank" rel="noopener">Open the full chapter (PDF)</a></p></details>`;
+}
+
 function card(n, only, key){
   const p = PROBLEMS[n-1];
   const parts = p.parts.map((t,i)=>(!only||only.includes(i)) ? `<li><b>(${L(i)})</b><span>${tex(t)}</span></li>` : '').join('');
   const tick = key ? `<label><input type="checkbox" data-key="${key}" ${done[key]?'checked':''}> Done</label>` : '';
-  return `<article class="card${key&&done[key]?' done':''}" ${key?'':`id="p${n}"`}><div class="head"><span class="num">${n}</span><h2>Problem ${n}</h2>${tick}</div><div>${tex(p.text)}</div>${parts?`<ul class="parts">${parts}</ul>`:''}</article>`;
+  return `<article class="card${key&&done[key]?' done':''}" ${key?'':`id="p${n}"`}><div class="head"><span class="num">${n}</span><h2>Problem ${n}</h2>${tick}</div><div>${tex(p.text)}</div>${parts?`<ul class="parts">${parts}</ul>`:''}${lesson(n)}</article>`;
 }
 
 /* small saved settings; the site still works if storage is blocked */
