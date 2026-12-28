@@ -234,7 +234,7 @@ const LESSONS = {
 function lesson(n){
   const x = LESSONS[n];
   if(!x) return '';
-  return `<details class="lesson"><summary>See lesson (<span lang="km">មើលមេរៀន?</span>)</summary><p>${tex(x.note)}</p>${
+  return `<details class="lesson"><summary>See lesson</summary><p>${tex(x.note)}</p>${
     x.pages.map(p=>`<a href="lessons/p${p}.webp" target="_blank" rel="noopener"><img src="lessons/p${p}.webp" alt="Chapter VI, slide ${p-1}" loading="lazy" width="1100" height="825"></a>`).join('')
   }<p class="small">Tap a slide to enlarge it. <a href="lessons/EMA1_Ch6.pdf#page=${x.pages[0]}" target="_blank" rel="noopener">Open the full chapter (PDF)</a></p></details>`;
 }
